@@ -100,7 +100,7 @@ Los tests están configurados en `backend/jest.config.cjs` para medir cobertura 
 **Test Suites:** 10 passed  
 **Cobertura General:** 96.56% statements, 89.79% branches, 95.28% functions, 96.69% lines
 
-##### RF4 - Gestión de API Keys
+##### Gestión de API Keys
 
 **Total de Tests:** 65 passing
 
@@ -112,7 +112,7 @@ Los tests están configurados en `backend/jest.config.cjs` para medir cobertura 
 | apiKey.ts (domain)  |    100%    |   100%    |   100%    | 100%  |
 | api-key-models.ts   |    100%    |   100%    |   100%    | 100%  |
 
-##### RF5 - CRUD de Cuentas y Contactos
+##### CRUD de Cuentas y Contactos
 
 **Total de Tests:** 119 passing
 
@@ -133,7 +133,7 @@ Los tests están configurados en `backend/jest.config.cjs` para medir cobertura 
 
 #### Nota sobre Cobertura
 
-Si bien la mayoría de los archivos alcanzan 100% de cobertura en todas las métricas, existen algunas excepciones:
+Si bien la mayoría de los archivos alcanzan 100% de cobertura en API Keys, Contactos y Cuentas todas las métricas, existen algunas excepciones:
 
 **accountRepository.ts (51.35% statements):** Las líneas no cubiertas corresponden a queries que hacen referencia a otros requerimientos y no es necesario testear. Este código de infraestructura no contiene lógica de negocio y está validado mediante tests unitarios con mocks en la capa de servicio.
 
