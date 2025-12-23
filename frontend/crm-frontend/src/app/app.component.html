@@ -1,0 +1,70 @@
+<div class="app-container">
+  <!-- Navigation Header -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary" *ngIf="showNavigation">
+    <div class="container-fluid">
+      <a class="navbar-brand" routerLink="/dashboard">
+        <i class="bi bi-diagram-2"></i> CRM Sistema
+      </a>
+      
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item dropdown" *ngIf="authService.isMember()">
+            <a class="nav-link dropdown-toggle" href="#" id="crmDropdown" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-people"></i> CRM
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" routerLink="/crm/accounts">
+                <i class="bi bi-building"></i> Cuentas
+              </a></li>
+              <li><a class="dropdown-item" routerLink="/crm/contacts">
+                <i class="bi bi-person-circle"></i> Contactos
+              </a></li>
+              <li><a class="dropdown-item" routerLink="/crm/opportunities">
+                <i class="bi bi-graph-up"></i> Oportunidades
+              </a></li>
+            </ul>
+          </li>
+          <li class="nav-item" *ngIf="authService.isAdmin()">
+            <a class="nav-link" routerLink="/company" routerLinkActive="active">
+              <i class="bi bi-building"></i> Empresa
+            </a>
+          </li>
+          <li class="nav-item" *ngIf="authService.canAccessApiKeys()">
+            <a class="nav-link" routerLink="/api-keys" routerLinkActive="active">
+              <i class="bi bi-key"></i> API Keys
+            </a>
+          </li>
+        </ul>
+        
+        <ul class="navbar-nav">
+          <li class="nav-item dropdown" *ngIf="currentUser">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle"></i> {{ currentUser.email }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><h6 class="dropdown-header">{{ getUserRoleDisplay() }}</h6></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" role="button" (click)="logout($event)">
+                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+              </a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  
+  <!-- Main Content -->
+  <main class="main-content" [class.with-nav]="showNavigation">
+    <router-outlet></router-outlet>
+  </main>
+</div>

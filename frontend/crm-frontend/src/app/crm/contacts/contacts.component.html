@@ -1,0 +1,303 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h4 class="card-title mb-0">Gestión de Contactos</h4>
+          <button class="btn btn-primary custom-btn" (click)="showCreateForm()" [disabled]="isLoading || accounts.length === 0">
+            <i class="bi bi-plus-circle"></i> Nuevo Contacto
+          </button>
+        </div>
+        <div class="card-body">
+          <!-- Alert Messages -->
+          <div class="alert alert-success alert-dismissible fade show" *ngIf="successMessage" role="alert">
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+          </div>
+          <div class="alert alert-danger alert-dismissible fade show" *ngIf="errorMessage" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+          </div>
+
+          <!-- Account Filter -->
+          <div class="row mb-4" *ngIf="accounts.length > 0">
+            <div class="col-md-6">
+              <label for="accountFilter" class="form-label">Filtrar por Cuenta:</label>
+              <select 
+                class="form-select" 
+                id="accountFilter" 
+                [value]="selectedAccountId" 
+                (change)="onAccountFilterChange(+$any($event.target).value)">
+                <option *ngFor="let account of accounts" [value]="account.id">
+                  {{ account.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <!-- No Accounts Warning -->
+          <div class="alert alert-warning" *ngIf="accounts.length === 0">
+            <i class="bi bi-exclamation-triangle"></i>
+            No hay cuentas disponibles. 
+            <a routerLink="/crm/accounts" class="alert-link">Crea una cuenta primero</a> 
+            para poder agregar contactos.
+          </div>
+
+          <!-- Loading Spinner -->
+          <div class="text-center my-4" *ngIf="isLoading">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+
+          <!-- Create/Edit Form -->
+          <div class="card mb-4" *ngIf="isFormVisible">
+            <div class="card-header">
+              <h5 class="card-title mb-0">{{ isEditing ? 'Editar Contacto' : 'Nuevo Contacto' }}</h5>
+            </div>
+            <div class="card-body">
+              <form [formGroup]="contactForm" (ngSubmit)="onSubmit()">
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="name" class="form-label">Nombre del Contacto *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="name" 
+                      formControlName="name"
+                      [class.is-invalid]="name?.invalid && name?.touched">
+                    <div class="invalid-feedback" *ngIf="name?.invalid && name?.touched">
+                      <div *ngIf="name?.errors?.['required']">El nombre es requerido</div>
+                      <div *ngIf="name?.errors?.['minlength']">El nombre debe tener al menos 2 caracteres</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="role" class="form-label">Cargo/Rol *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="role" 
+                      formControlName="role"
+                      [class.is-invalid]="role?.invalid && role?.touched"
+                      placeholder="Ej: Gerente de Ventas">
+                    <div class="invalid-feedback" *ngIf="role?.invalid && role?.touched">
+                      <div *ngIf="role?.errors?.['required']">El cargo/rol es requerido</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="email" class="form-label">Email *</label>
+                    <input 
+                      type="email" 
+                      class="form-control" 
+                      id="email" 
+                      formControlName="email"
+                      [class.is-invalid]="email?.invalid && email?.touched">
+                    <div class="invalid-feedback" *ngIf="email?.invalid && email?.touched">
+                      <div *ngIf="email?.errors?.['required']">El email es requerido</div>
+                      <div *ngIf="email?.errors?.['email']">Por favor ingresa un email válido</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="phone" class="form-label">Teléfono</label>
+                    <input 
+                      type="tel" 
+                      class="form-control" 
+                      id="phone" 
+                      formControlName="phone"
+                      placeholder="+1 234 567 8900">
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="accountId" class="form-label">Cuenta *</label>
+                    <select 
+                      class="form-select" 
+                      id="accountId" 
+                      formControlName="accountId"
+                      [class.is-invalid]="accountId?.invalid && accountId?.touched"
+                      (change)="onAccountSelectionChange($event)">
+                      <option [ngValue]="null" disabled>Selecciona una cuenta</option>
+                      <option *ngFor="let account of accounts" [ngValue]="account.id">
+                        {{ account.name }}
+                      </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="accountId?.invalid && accountId?.touched">
+                      <div *ngIf="accountId?.errors?.['required']">La cuenta es requerida</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="address" class="form-label">Dirección</label>
+                    <textarea 
+                      class="form-control" 
+                      id="address" 
+                      formControlName="address" 
+                      rows="2"></textarea>
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary" 
+                    [disabled]="contactForm.invalid || isLoading">
+                    <span class="spinner-border spinner-border-sm me-2" *ngIf="isLoading" role="status"></span>
+                    {{ isEditing ? 'Actualizar' : 'Crear' }} Contacto
+                  </button>
+                  <button type="button" class="btn btn-secondary" (click)="hideForm()">
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Contacts Table -->
+          <div class="table-responsive" *ngIf="!isLoading && accounts.length > 0">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Nombre</th>
+                  <th>Cargo</th>
+                  <th>Email</th>
+                  <th>Teléfono</th>
+                  <th>Cuenta</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let contact of contacts">
+                  <td>
+                    <strong>{{ contact.name }}</strong>
+                    <br>
+                    <small class="text-muted" *ngIf="contact.address">{{ contact.address }}</small>
+                  </td>
+                  <td>{{ contact.role }}</td>
+                  <td>
+                    <a [href]="'mailto:' + contact.email" class="text-decoration-none">
+                      {{ contact.email }}
+                    </a>
+                  </td>
+                  <td>
+                    <a 
+                      *ngIf="contact.phone" 
+                      [href]="'tel:' + contact.phone" 
+                      class="text-decoration-none">
+                      {{ contact.phone }}
+                    </a>
+                    <span *ngIf="!contact.phone">-</span>
+                  </td>
+                  <td>{{ getAccountName(contact.accountId) }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-primary action-btn" 
+                        (click)="showEditForm(contact)"
+                        title="Editar">
+                        <i class="bi bi-pencil"></i> Editar
+                      </button>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-danger action-btn" 
+                        (click)="deleteContact(contact)"
+                        title="Eliminar">
+                        <i class="bi bi-trash"></i> Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="contacts.length === 0 && selectedAccountId">
+                  <td colspan="6" class="text-center text-muted py-4">
+                    No hay contactos para esta cuenta. 
+                    <button class="btn btn-link p-0" (click)="showCreateForm()">Crear el primer contacto</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Controls -->
+          <div class="d-flex justify-content-between align-items-center mt-3" *ngIf="totalPages > 0">
+            <div class="d-flex align-items-center">
+              <app-pagination-size-selector 
+                [sizes]="[5, 10, 20, 50]" 
+                [currentSize]="pageSize" 
+                (sizeChange)="onPageSizeChange($event)">
+              </app-pagination-size-selector>
+              <span class="ms-3 text-muted">
+                Mostrando {{ contacts.length }} de {{ totalElements }} contactos
+              </span>
+            </div>
+            
+            <nav aria-label="Contacts pagination" *ngIf="totalPages > 1">
+              <ul class="pagination mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <button class="page-link" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 1">
+                    Anterior
+                  </button>
+                </li>
+                <li *ngFor="let page of getPageNumbers()" 
+                    class="page-item" 
+                    [class.active]="page === currentPage">
+                  <button class="page-link" (click)="onPageChange(page)">
+                    {{ page }}
+                  </button>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <button class="page-link" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages">
+                    Siguiente
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .custom-btn {
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 1rem;
+    transition: transform 0.2s;
+  }
+
+  .custom-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .action-btn {
+    border-radius: 8px;
+    width: auto;
+    height: auto;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    border: 1px solid;
+  }
+
+  .action-btn:hover {
+    transform: scale(1.05);
+  }
+
+  .action-btn i {
+    font-size: 14px;
+  }
+</style>

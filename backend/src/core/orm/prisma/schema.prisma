@@ -1,0 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  url      = env("DATABASE_URL")
+  provider = "postgresql"  
+}
+
+model Account {
+  id         Int      @id @default(autoincrement())
+  name       String   
+  industry   String?
+  address    String?
+  employees  Int?
+  website    String?
+  isDeleted  Boolean  @default(false)
+
+  // Relación: Una cuenta debe ser de una empresa
+  enterpriseId Int
+  enterprise  Enterprise @relation(fields: [enterpriseId], references: [id])
+
+  // Relación inversa para contactos
+  contacts    Contact[]
+
+  // Relación inversa para oportunidades de venta
+  leads       Lead[] 
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Contact {
+  id         Int      @id @default(autoincrement())
+  name       String?
+  role       String?
+  email      String?  
+  phone      String?
+  address    String?
+  isDeleted  Boolean  @default(false)
+
+  // Relación: Todo contacto debe tener una cuenta
+  accountId  Int      
+  account    Account  @relation(fields: [accountId], references: [id]) 
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  permissions Json?    // Para futuras expansiones de permisos granulares
+  isActive    Boolean  @default(true)
+
+  // Relación inversa para usuarios
+  userRoles   UserRole[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+}
+
+model UserRole {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  roleId Int
+
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  assignedAt DateTime @default(now())
+
+  @@unique([userId, roleId])
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  password   String
+
+  // Relación: Un usuario puede tener múltiples roles
+  userRoles  UserRole[] // Relación explícita con UserRole
+
+  // Relación: Un usuario puede estar relacionado a una empresa
+  enterpriseId Int? 
+  enterprise  Enterprise? @relation("EnterpriseMembers", fields: [enterpriseId], references: [id])
+
+  // Relación inversa para empresas que este usuario posee
+  ownedEnterprises Enterprise[] @relation("EnterpriseOwner")
+
+  // Relación inversa para invitaciones enviadas
+  sentInvitations Invitation[] @relation("UserInvitations")
+
+  // Relación inversa para cambios de estado de oportunidades de venta
+  stageChanges  StageChange[]
+
+  // Relación inversa para API Keys
+  apiKeys      ApiKey[]
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+}
+
+model Enterprise {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  address    String
+  website    String
+  logo       String
+
+  // Usuario que creó/posee la empresa
+  ownerId    Int?
+  owner      User?    @relation("EnterpriseOwner", fields: [ownerId], references: [id])
+
+  // Relación inversa para cuentas
+  accounts   Account[]
+
+  // Relación inversa para usuarios miembros
+  users      User[]   @relation("EnterpriseMembers")
+
+  // Relación inversa para invitaciones
+  invitations Invitation[]
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+}
+
+enum OpportunityStage {
+  preparation
+  presentation
+  negotiation
+  sale
+  no_sale
+}
+
+model Lead {
+  id                Int              @id @default(autoincrement())
+  description       String
+  stage             OpportunityStage
+  estimatedValue    Decimal?         @db.Decimal(10, 2)
+  expectedCloseDate DateTime?
+  
+  // Relación: Una oportunidad esta relacionada con una cuenta
+  accountId    Int
+  account      Account    @relation(fields: [accountId], references: [id])
+
+  // Relación inversa para cambios de estado
+  stageChanges StageChange[]
+
+  // Relación inversa para documentos
+  documents    Document[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+model StageChange {
+  id          Int               @id @default(autoincrement())
+  fromStage   OpportunityStage? 
+  toStage     OpportunityStage
+  description String            
+
+  // Relación: representa el cambio de etapa de una oportunidad de venta
+  leadId      Int
+  lead        Lead            @relation(fields: [leadId], references: [id])
+  
+  // Relación: el usuario que realizó el cambio de estado de la oportunidad
+  changedById     Int
+  changer         User        @relation(fields: [changedById], references: [id])
+
+  changedAt DateTime @default(now())
+}
+
+model Document {
+  id           Int    @id @default(autoincrement())
+  s3Key        String // Ruta en S3 o LocalStack
+  s3Bucket     String
+  originalName String // Nombre original del archivo
+  fileSize     Int    // Tamaño en bytes 
+  mimeType     String // Tipo MIME del archivo
+
+  // Relación: un documento pertenece a una oportunidad de venta
+  leadId Int
+  lead   Lead @relation(fields: [leadId], references: [id])
+
+  createdAt DateTime @default(now())
+}
+
+model ApiKey {
+  id        Int      @id @default(autoincrement())
+  name      String
+  keyHash   String   @unique
+  isActive  Boolean  @default(true)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+model InvalidatedToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  expiresAt DateTime // Fecha/hora cuando el token expira
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt]) // Índice para mejorar las consultas de limpieza
+}
+
+model Invitation {
+  id           Int      @id @default(autoincrement())
+  email        String
+  token        String   @unique
+  enterpriseId Int
+  enterprise   Enterprise @relation(fields: [enterpriseId], references: [id])
+  invitedById  Int
+  invitedBy    User     @relation("UserInvitations", fields: [invitedById], references: [id])
+  isUsed       Boolean  @default(false)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now())
+
+  @@index([token])
+  @@index([email])
+}

@@ -1,0 +1,60 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>Iniciar Sesión</h2>
+      <p>Ingrese sus credenciales para acceder al CRM</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input 
+          type="email" 
+          id="email"
+          class="form-control"
+          formControlName="email"
+          placeholder="admin@saas.com o usuario@saas.com"
+          [class.is-invalid]="email?.invalid && email?.touched">
+        <div *ngIf="email?.invalid && email?.touched" class="invalid-feedback">
+          <small *ngIf="email?.errors?.['required']">El email es requerido</small>
+          <small *ngIf="email?.errors?.['email']">Ingrese un email válido</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Contraseña</label>
+        <input 
+          type="password" 
+          id="password"
+          class="form-control"
+          formControlName="password"
+          placeholder="Password1"
+          [class.is-invalid]="password?.invalid && password?.touched">
+        <div *ngIf="password?.invalid && password?.touched" class="invalid-feedback">
+          <small *ngIf="password?.errors?.['required']">La contraseña es requerida</small>
+          <small *ngIf="password?.errors?.['minlength']">La contraseña debe tener al menos 6 caracteres</small>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-error">
+        {{ errorMessage }}
+      </div>
+
+      <button 
+        type="submit" 
+        class="btn btn-primary btn-block"
+        [disabled]="loginForm.invalid || isLoading">
+        <span *ngIf="isLoading" class="spinner"></span>
+        {{ isLoading ? 'Ingresando...' : 'Iniciar Sesión' }}
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <div class="test-credentials">
+        <h4>Credenciales de prueba:</h4>
+        <p><strong>Administrador:</strong> admin&#64;saas.com / Password1</p>
+        <p><strong>Usuario:</strong> usuario&#64;saas.com / Password1</p>
+      </div>
+    </div>
+  </div>
+</div>

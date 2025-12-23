@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "public"."Contact" ALTER COLUMN "name" DROP NOT NULL,
+ALTER COLUMN "role" DROP NOT NULL,
+ALTER COLUMN "email" DROP NOT NULL;

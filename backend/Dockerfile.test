@@ -1,0 +1,12 @@
+FROM node:22.16.0-alpine
+
+WORKDIR /usr/src/app
+
+COPY package.json ./
+
+ARG NODE_ENV=development
+RUN npm install
+
+COPY . .
+
+CMD ["sh", "-c", "npx prisma migrate deploy && npx jest --config jest.config.cjs --coverage"]

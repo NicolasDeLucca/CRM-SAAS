@@ -1,0 +1,541 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <!-- Summary Cards -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card text-white bg-primary">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Total Oportunidades</h6>
+                  <h3 class="mb-0">{{ opportunities.length }}</h3>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-graph-up fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-success">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Valor Total</h6>
+                  <h3 class="mb-0">${{ getTotalValue() | number:'1.0-0' }}</h3>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-currency-dollar fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-info">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">En Negociación</h6>
+                  <h3 class="mb-0">{{ getNegotiationCount() }}</h3>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-hourglass-split fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-white bg-warning">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Valor Promedio</h6>
+                  <h3 class="mb-0">${{ getAverageValue() | number:'1.0-0' }}</h3>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-calculator fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Card -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h4 class="card-title mb-0">Gestión de Oportunidades</h4>
+          <button class="btn btn-primary custom-btn" (click)="showCreateForm()" [disabled]="isLoading || accounts.length === 0">
+            <i class="bi bi-plus-circle"></i> Nueva Oportunidad
+          </button>
+        </div>
+        <div class="card-body">
+          <!-- Alert Messages -->
+          <div class="alert alert-success alert-dismissible fade show" *ngIf="successMessage" role="alert">
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+          </div>
+          <div class="alert alert-danger alert-dismissible fade show" *ngIf="errorMessage" role="alert">
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+          </div>
+
+          <!-- No Accounts Warning -->
+          <div class="alert alert-warning" *ngIf="accounts.length === 0">
+            <i class="bi bi-exclamation-triangle"></i>
+            No hay cuentas disponibles. 
+            <a routerLink="/crm/accounts" class="alert-link">Crea una cuenta primero</a> 
+            para poder agregar oportunidades.
+          </div>
+
+          <!-- Loading Spinner -->
+          <div class="text-center my-4" *ngIf="isLoading">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+
+          <!-- Create/Edit Form -->
+          <div class="card mb-4" *ngIf="isFormVisible">
+            <div class="card-header">
+              <h5 class="card-title mb-0">{{ isEditing ? 'Editar Oportunidad' : 'Nueva Oportunidad' }}</h5>
+            </div>
+            <div class="card-body">
+              <form [formGroup]="opportunityForm" (ngSubmit)="onSubmit()">
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="description" class="form-label">Descripción *</label>
+                    <input 
+                      type="text" 
+                      class="form-control" 
+                      id="description" 
+                      formControlName="description"
+                      [class.is-invalid]="description?.invalid && description?.touched">
+                    <div class="invalid-feedback" *ngIf="description?.invalid && description?.touched">
+                      <div *ngIf="description?.errors?.['required']">La descripción es requerida</div>
+                      <div *ngIf="description?.errors?.['minlength']">La descripción debe tener al menos 3 caracteres</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="estimatedValue" class="form-label">Valor Estimado ($) *</label>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      id="estimatedValue" 
+                      formControlName="estimatedValue"
+                      [class.is-invalid]="estimatedValue?.invalid && estimatedValue?.touched"
+                      min="1">
+                    <div class="invalid-feedback" *ngIf="estimatedValue?.invalid && estimatedValue?.touched">
+                      <div *ngIf="estimatedValue?.errors?.['required']">El valor estimado es requerido</div>
+                      <div *ngIf="estimatedValue?.errors?.['min']">El valor debe ser mayor a 0</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="stage" class="form-label">Etapa *</label>
+                    <select 
+                      class="form-select" 
+                      id="stage" 
+                      formControlName="stage"
+                      [class.is-invalid]="stage?.invalid && stage?.touched">
+                      <option *ngFor="let stageOption of getAvailableStagesForCreation()" [value]="stageOption">
+                        {{ getStageDisplayName(stageOption) }}
+                      </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="stage?.invalid && stage?.touched">
+                      <div *ngIf="stage?.errors?.['required']">La etapa es requerida</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="expectedCloseDate" class="form-label">Fecha de Cierre Esperada *</label>
+                    <input 
+                      type="date" 
+                      class="form-control" 
+                      id="expectedCloseDate" 
+                      formControlName="expectedCloseDate"
+                      [class.is-invalid]="expectedCloseDate?.invalid && expectedCloseDate?.touched">
+                    <div class="invalid-feedback" *ngIf="expectedCloseDate?.invalid && expectedCloseDate?.touched">
+                      <div *ngIf="expectedCloseDate?.errors?.['required']">La fecha de cierre esperada es requerida</div>
+                      <div *ngIf="expectedCloseDate?.errors?.['pastDate']">La fecha debe ser futura</div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                    <label for="accountId" class="form-label">Cuenta *</label>
+                    <select 
+                      class="form-select" 
+                      id="accountId" 
+                      formControlName="accountId"
+                      [class.is-invalid]="accountId?.invalid && accountId?.touched"
+                      (change)="onAccountChange(+$any($event.target).value)">
+                      <option value="">Selecciona una cuenta</option>
+                      <option *ngFor="let account of accounts" [value]="account.id">
+                        {{ account.name }}
+                      </option>
+                    </select>
+                    <div class="invalid-feedback" *ngIf="accountId?.invalid && accountId?.touched">
+                      <div *ngIf="accountId?.errors?.['required']">La cuenta es requerida</div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="d-flex gap-2">
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary" 
+                    [disabled]="opportunityForm.invalid || isLoading">
+                    <span class="spinner-border spinner-border-sm me-2" *ngIf="isLoading" role="status"></span>
+                    {{ isEditing ? 'Actualizar' : 'Crear' }} Oportunidad
+                  </button>
+                  <button type="button" class="btn btn-secondary" (click)="hideForm()">
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Stage Change Modal -->
+          <div class="modal fade" tabindex="-1" [class.show]="isStageChangeModalVisible" [style.display]="isStageChangeModalVisible ? 'block' : 'none'" *ngIf="isStageChangeModalVisible">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">Cambiar Etapa de Oportunidad</h5>
+                  <button type="button" class="btn-close" (click)="hideStageChangeModal()"></button>
+                </div>
+                <div class="modal-body">
+                  <form [formGroup]="stageChangeForm" (ngSubmit)="onStageChangeSubmit()">
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Oportunidad:</strong> {{ selectedOpportunity?.description }}</label>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label"><strong>Etapa Actual:</strong> {{ getStageDisplayName(selectedOpportunity?.stage!) }}</label>
+                    </div>
+                    <div class="mb-3">
+                      <label for="toStage" class="form-label">Nueva Etapa *</label>
+                      <select 
+                        class="form-select" 
+                        id="toStage" 
+                        formControlName="toStage"
+                        [class.is-invalid]="stageChangeForm.get('toStage')?.invalid && stageChangeForm.get('toStage')?.touched">
+                        <option value="">Seleccione una nueva etapa</option>
+                        <option *ngFor="let stageOption of getAvailableStagesForTransition(selectedOpportunity?.stage!)" [value]="stageOption">
+                          {{ getStageDisplayName(stageOption) }}
+                        </option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="stageChangeForm.get('toStage')?.invalid && stageChangeForm.get('toStage')?.touched">
+                        <div *ngIf="stageChangeForm.get('toStage')?.errors?.['required']">La nueva etapa es requerida</div>
+                      </div>
+                      <div class="form-text" *ngIf="selectedOpportunity?.stage === 'sale' || selectedOpportunity?.stage === 'no_sale'">
+                        Esta oportunidad ya está en una etapa final y no se puede modificar.
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label for="stageDescription" class="form-label">Descripción del Cambio *</label>
+                      <textarea 
+                        class="form-control" 
+                        id="stageDescription" 
+                        formControlName="description" 
+                        rows="3"
+                        placeholder="Explique por qué se cambia la etapa de la oportunidad..."
+                        [class.is-invalid]="stageChangeForm.get('description')?.invalid && stageChangeForm.get('description')?.touched"></textarea>
+                      <div class="invalid-feedback" *ngIf="stageChangeForm.get('description')?.invalid && stageChangeForm.get('description')?.touched">
+                        <div *ngIf="stageChangeForm.get('description')?.errors?.['required']">La descripción es requerida</div>
+                        <div *ngIf="stageChangeForm.get('description')?.errors?.['minlength']">La descripción debe tener al menos 10 caracteres</div>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" (click)="hideStageChangeModal()">Cancelar</button>
+                  <button 
+                    type="button" 
+                    class="btn btn-primary" 
+                    (click)="onStageChangeSubmit()"
+                    [disabled]="stageChangeForm.invalid || isLoading">
+                    <span class="spinner-border spinner-border-sm me-2" *ngIf="isLoading" role="status"></span>
+                    Cambiar Etapa
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-backdrop fade" [class.show]="isStageChangeModalVisible" *ngIf="isStageChangeModalVisible"></div>
+
+          <!-- Document Management Modal -->
+          <div class="modal fade" tabindex="-1" [class.show]="isDocumentModalVisible" [style.display]="isDocumentModalVisible ? 'block' : 'none'" *ngIf="isDocumentModalVisible">
+            <div class="modal-dialog modal-lg">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">Gestión de Documentos</h5>
+                  <button type="button" class="btn-close" (click)="hideDocumentModal()"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label"><strong>Oportunidad:</strong> {{ selectedOpportunity?.description }}</label>
+                  </div>
+                  
+                  <div class="card mb-3">
+                    <div class="card-header">
+                      <h6 class="mb-0">Subir Nuevo Documento</h6>
+                    </div>
+                    <div class="card-body">
+                      <div class="mb-3">
+                        <label for="documentFile" class="form-label">Seleccionar Archivo</label>
+                        <input 
+                          type="file" 
+                          class="form-control" 
+                          id="documentFile" 
+                          (change)="onFileSelected($event)"
+                          accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        <div class="form-text">Archivos permitidos: PDF, Word, Imágenes (máx. 10MB)</div>
+                      </div>
+                      <button 
+                        type="button" 
+                        class="btn btn-primary"
+                        (click)="uploadDocument()"
+                        [disabled]="!selectedFile || isLoading">
+                        <span class="spinner-border spinner-border-sm me-2" *ngIf="isLoading" role="status"></span>
+                        <i class="bi bi-upload"></i> Subir Documento
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <div class="card-header">
+                      <h6 class="mb-0">Documentos Existentes</h6>
+                    </div>
+                    <div class="card-body">
+                      <div *ngIf="loadingDocuments" class="text-center">
+                        <div class="spinner-border spinner-border-sm" role="status">
+                          <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <span class="ms-2">Cargando documentos...</span>
+                      </div>
+                      
+                      <div *ngIf="!loadingDocuments && documents.length === 0" class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        No hay documentos adjuntos para esta oportunidad.
+                      </div>
+                      
+                      <div *ngIf="!loadingDocuments && documents.length > 0" class="list-group">
+                        <div *ngFor="let document of documents" class="list-group-item d-flex justify-content-between align-items-start">
+                          <div class="me-auto">
+                            <div class="d-flex align-items-center">
+                              <i [class]="'bi ' + getDocumentIcon(document.fileType) + ' ' + getDocumentIconColor(document.fileType)" style="font-size: 1.5rem;"></i>
+                              <div class="ms-3">
+                                <h6 class="mb-1">{{ document.name }}</h6>
+                                <p class="mb-1 text-muted small">
+                                  Subido por {{ document.uploadedBy }} el {{ getFormattedDate(document.uploadedAt) }}
+                                </p>
+                                <small class="text-muted">{{ documentService.formatFileSize(document.fileSize) }}</small>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="action-buttons">
+                            <button 
+                              type="button" 
+                              class="btn btn-sm btn-outline-secondary action-btn"
+                              (click)="previewDocument(document)"
+                              title="Previsualizar documento">
+                              <i class="bi bi-eye"></i> Previsualizar
+                            </button>
+                            <button 
+                              type="button" 
+                              class="btn btn-sm btn-outline-primary action-btn"
+                              (click)="downloadDocument(document)"
+                              title="Descargar documento">
+                              <i class="bi bi-download"></i> Descargar
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" (click)="hideDocumentModal()">Cerrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-backdrop fade" [class.show]="isDocumentModalVisible" *ngIf="isDocumentModalVisible"></div>
+
+          <!-- Opportunities Table -->
+          <div class="table-responsive" *ngIf="!isLoading && accounts.length > 0">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Descripción</th>
+                  <th>Cuenta</th>
+                  <th>Valor Estimado</th>
+                  <th>Etapa</th>
+                  <th>Fecha de Cierre Esperada</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let opportunity of opportunities">
+                  <td>
+                    <strong>{{ opportunity.description }}</strong>
+                  </td>
+                  <td>{{ getAccountName(opportunity.accountId) }}</td>
+                  <td>
+                    <strong class="text-success">${{ opportunity.estimatedValue | number:'1.2-2' }}</strong>
+                  </td>
+                  <td>
+                    <span [class]="getStageClass(opportunity.stage)">
+                      {{ getStageDisplayName(opportunity.stage) }}
+                    </span>
+                  </td>
+                  <td>{{ opportunity.expectedCloseDate | date:'shortDate' }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-primary action-btn" 
+                        (click)="showEditForm(opportunity)"
+                        [disabled]="opportunity.stage !== 'preparation'"
+                        [title]="opportunity.stage !== 'preparation' ? 'Solo se puede editar en etapa Preparación' : 'Editar Oportunidad'">
+                        <i class="bi bi-pencil"></i> Editar
+                      </button>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-warning action-btn" 
+                        (click)="showStageChangeModal(opportunity)"
+                        [disabled]="opportunity.stage === 'sale' || opportunity.stage === 'no_sale'"
+                        [title]="opportunity.stage === 'sale' || opportunity.stage === 'no_sale' ? 'No se puede cambiar desde estados finales' : 'Cambiar Etapa'">
+                        <i class="bi bi-arrow-repeat"></i> Etapa
+                      </button>
+                      <button 
+                        type="button" 
+                        class="btn btn-sm btn-outline-info action-btn" 
+                        (click)="showDocuments(opportunity)"
+                        title="Gestionar Documentos">
+                        <i class="bi bi-paperclip"></i> Docs
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="opportunities.length === 0">
+                  <td colspan="6" class="text-center text-muted py-4">
+                    No hay oportunidades registradas. 
+                    <button class="btn btn-link p-0" (click)="showCreateForm()">Crear la primera oportunidad</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Controls -->
+          <div class="d-flex justify-content-between align-items-center mt-3" *ngIf="totalPages > 0">
+            <div class="d-flex align-items-center">
+              <app-pagination-size-selector 
+                [sizes]="[5, 10, 20, 50]" 
+                [currentSize]="pageSize" 
+                (sizeChange)="onPageSizeChange($event)">
+              </app-pagination-size-selector>
+              <span class="ms-3 text-muted">
+                Mostrando {{ opportunities.length }} de {{ totalElements }} oportunidades
+              </span>
+            </div>
+            
+            <nav aria-label="Opportunities pagination" *ngIf="totalPages > 1">
+              <ul class="pagination mb-0">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <button class="page-link" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 1">
+                    Anterior
+                  </button>
+                </li>
+                <li *ngFor="let page of getPageNumbers()" 
+                    class="page-item" 
+                    [class.active]="page === currentPage">
+                  <button class="page-link" (click)="onPageChange(page)">
+                    {{ page }}
+                  </button>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <button class="page-link" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages">
+                    Siguiente
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .custom-btn {
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 1rem;
+    transition: transform 0.2s;
+  }
+
+  .custom-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .custom-btn {
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 1rem;
+    transition: transform 0.2s;
+  }
+
+  .custom-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    border-radius: 8px;
+    width: auto;
+    height: auto;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    border: 1px solid;
+    font-size: 12px;
+  }
+
+  .action-btn:hover {
+    transform: scale(1.05);
+  }
+
+  .action-btn i {
+    font-size: 12px;
+    margin-right: 4px;
+  }
+</style>

@@ -1,0 +1,903 @@
+{
+	"info": {
+		"_postman_id": "6eff23b7-b3cb-4bef-8dea-de9c9cd7cd6e",
+		"name": "Obligatorio ASP",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "41725465",
+		"_collection_link": "https://crimson-flare-674458.postman.co/workspace/Team-Workspace~bab0dd1e-23b7-4556-8e52-a50bd4e0b034/collection/41725465-6eff23b7-b3cb-4bef-8dea-de9c9cd7cd6e?action=share&source=collection_link&creator=41725465"
+	},
+	"item": [
+		{
+			"name": "RF1. Registro de una empresa cliente",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "name",
+							"value": "Mi Empresa Ejemplo5",
+							"type": "text"
+						},
+						{
+							"key": "address",
+							"value": "Av. 18 de Julio 1234, Montevideo, Uruguay",
+							"type": "text"
+						},
+						{
+							"key": "website",
+							"value": "https://mi-empresa.com",
+							"type": "text"
+						},
+						{
+							"key": "logo",
+							"type": "file",
+							"src": "/C:/Users/Santiago/Desktop/Captura de pantalla 2025-10-06 102720.png"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:3000/enterprises",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"enterprises"
+					]
+				},
+				"description": "Generated from cURL: curl --location --request POST 'http://localhost:3000/api/enterprises' \\\r\n--form 'name=\"Mi Empresa Ejemplo\"' \\\r\n--form 'address=\"Av. 18 de Julio 1234, Montevideo, Uruguay\"' \\\r\n--form 'website=\"https://mi-empresa.com\"' \\\r\n--form 'logo=@\"/ruta/a/tu/imagen.jpg\"'"
+			},
+			"response": []
+		},
+		{
+			"name": "Get all enterprises (requires saas_admin role)",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer YOUR_JWT_TOKEN_HERE"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/enterprises",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"enterprises"
+					]
+				},
+				"description": "Generated from cURL: curl -X GET http://localhost:3000/enterprises \\\r\n  -H \"Authorization: Bearer YOUR_JWT_TOKEN_HERE\" \\\r\n  -H \"Content-Type: application/json\""
+			},
+			"response": []
+		},
+		{
+			"name": "Actualizar logo",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "logo",
+							"type": "file",
+							"src": "/ruta/a/tu/nueva-imagen.jpg"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:3000/api/enterprises/1/logo",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"api",
+						"enterprises",
+						"1",
+						"logo"
+					]
+				},
+				"description": "Generated from cURL: curl --location --request PUT 'http://localhost:3000/api/enterprises/1/logo' \\\r\n--form 'logo=@\"/ruta/a/tu/nueva-imagen.jpg\"'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF2. Registro de usuarios de empresa mediante invitación",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer TU_JWT_TOKEN_AQUI"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"emails\": [\"santiago.ferreyra1997@gmail.com\"],\r\n    \"enterpriseId\": 5,\r\n    \"message\": \"Te estamos invitando a unirte a nuestra empresa en la plataforma.\",\r\n    \"role\": \"member\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/invitations",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"invitations"
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/invitations \\\r\n  -H \"Content-Type: application/json\" \\\r\n  -H \"Authorization: Bearer TU_JWT_TOKEN_AQUI\" \\\r\n  -d '{\r\n    \"emails\": [\"usuario1@ejemplo.com\", \"usuario2@ejemplo.com\"],\r\n    \"role\": \"member\",\r\n    \"message\": \"Bienvenido a nuestra plataforma CRM\",\r\n    \"enterpriseId\": 1\r\n  }'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF3. Autenticación de usuario - Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"token\", pm.response.json().token);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"email\": \"admin@saas.com\",\r\n  \"password\": \"SuperSecretPassword123!\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/auth/login",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"auth",
+						"login"
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/auth/login \\\r\n-H \"Content-Type: application/json\" \\\r\n-d '{\r\n  \"email\": \"test@example.com\",\r\n  \"password\": \"password123\"\r\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF3. Autenticación de usuario - Logout",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer TU_TOKEN_AQUI"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/auth/logout",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"auth",
+						"logout"
+					]
+				},
+				"description": "Generated from cURL: curl --location --request POST 'http://localhost:3000/auth/logout' \\\n--header 'Authorization: Bearer TU_TOKEN_AQUI'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF4. Gestión de claves de aplicación",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer <JWT_TOKEN>"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"Test API Key2\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/apikeys/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"apikeys",
+						""
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/apikeys/create \\\r\n-H \"Content-Type: application/json\" \\\r\n-H \"Authorization: Bearer <JWT_TOKEN>\" \\\r\n-d '{\r\n  \"name\": \"Test API Key\"\r\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF4. Gestión de claves de aplicación",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer <JWT_TOKEN>"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/apikeys/1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"apikeys",
+						"1"
+					]
+				},
+				"description": "Generated from cURL: curl -X DELETE http://localhost:3000/apikeys/revoke \\\r\n-H \"Content-Type: application/json\" \\\r\n-H \"Authorization: Bearer <JWT_TOKEN>\" \\\r\n-d '{\r\n  \"keyId\": 1\r\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF5. CRUD de cuentas - crear cuenta",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer <TOKEN>"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"Nombre de la cuenta34\",\n  \"enterpriseId\": 1,\n  \"industry\": \"Industria\",\n  \"address\": \"Dirección\",\n  \"employees\": 50,\n  \"website\": \"https://example91.com\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/accounts",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"accounts"
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/accounts \\\n-H \"Content-Type: application/json\" \\\n-H \"Authorization: Bearer <TOKEN>\" \\\n-d '{\n  \"name\": \"Nombre de la cuenta\",\n  \"enterpriseId\": 1,\n  \"industry\": \"Industria\",\n  \"address\": \"Dirección\",\n  \"employees\": 50,\n  \"website\": \"https://example.com\"\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF5. CRUD de cuentas - Listar cuentas",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer <TOKEN>"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/accounts",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"accounts"
+					]
+				},
+				"description": "Generated from cURL: curl -X GET http://localhost:3000/accounts \\\n-H \"Authorization: Bearer <TOKEN>\""
+			},
+			"response": []
+		},
+		{
+			"name": "RF5. CRUD de cuentas - Obtener cuenta por ID",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer <TOKEN>"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/accounts/3",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"accounts",
+						"3"
+					]
+				},
+				"description": "Generated from cURL: curl -X GET http://localhost:3000/accounts/<ID_CUENTA> \\\n-H \"Authorization: Bearer <TOKEN>\""
+			},
+			"response": []
+		},
+		{
+			"name": "RF5. CRUD de cuentas - Crear un contacto",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer <TOKEN>"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"accountId\": 5,\r\n  \"name\": \"Nombre del contacto2\",\r\n  \"email\": \"contacto2@example.com\",\r\n  \"phone\": \"1234567893\",\r\n  \"role\": \"test\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/contacts",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"contacts"
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/contacts \\\r\n-H \"Content-Type: application/json\" \\\r\n-H \"Authorization: Bearer <TOKEN>\" \\\r\n-d '{\r\n  \"accountId\": 1,\r\n  \"name\": \"Nombre del contacto\",\r\n  \"email\": \"contacto@example.com\",\r\n  \"phone\": \"123456789\"\r\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF5. CRUD de cuentas - Listar contactos por cuenta",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer <TOKEN>"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/contacts/account/1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"contacts",
+						"account",
+						"1"
+					]
+				},
+				"description": "Generated from cURL: curl -X GET http://localhost:3000/contacts/account/<ID_CUENTA> \\\r\n-H \"Authorization: Bearer <TOKEN>\""
+			},
+			"response": []
+		},
+		{
+			"name": "RF6. Gestión de oportunidades",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer <TOKEN>"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"accountId\": 1,\r\n  \"name\": \"Nombre del lead3\",\r\n  \"expectedCloseDate\": \"2025-10-25T00:00:00.000Z\",\r\n  \"stage\": \"preparation\",\r\n  \"description\": \"Descripción del lead\",\r\n  \"estimatedValue\": 12.6\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/leads",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"leads"
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/leads \\\r\n-H \"Content-Type: application/json\" \\\r\n-H \"Authorization: Bearer <TOKEN>\" \\\r\n-d '{\r\n  \"accountId\": 1,\r\n  \"name\": \"Nombre del lead\",\r\n  \"expectedCloseDate\": \"2025-12-31T23:59:59.000Z\",\r\n  \"stage\": \"Preparation\"\r\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF6. Gestión de oportunidades - Cambiar estado",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer <token>"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"toStage\": \"negotiation\",\n  \"changedById\": 4,\n  \"description\" : \"test des prueba.\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/leads/stages/18",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"leads",
+						"stages",
+						"18"
+					]
+				},
+				"description": "Generated from cURL: curl --location --request PUT 'http://localhost:3000/leads/stages/13' \\\n--header 'Content-Type: application/json' \\\n--header 'Authorization: Bearer <token>' \\\n--data '{\n  \"toStage\": \"Negotiation\",\n  \"changedById\": 2\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "RF8: Consulta de cuentas top",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-API-Key",
+						"value": "ad6c8bc85d169fb1dd8c8ae7f3a69264b688541b877922de50e7a47fd97bc901"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/analytics/accounts/top",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"analytics",
+						"accounts",
+						"top"
+					]
+				},
+				"description": "Generated from cURL: curl -X GET \"http://localhost:3000/api/analytics/accounts/top\" \\\n-H \"X-API-Key: TU_API_KEY\""
+			},
+			"response": []
+		},
+		{
+			"name": "RF9: Consulta de cambios de etapa",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-API-Key",
+						"value": "ad6c8bc85d169fb1dd8c8ae7f3a69264b688541b877922de50e7a47fd97bc901"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:3000/analytics/stage-changes?stage=negotiation&from=2025-09-01&to=2025-10-30",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"analytics",
+						"stage-changes"
+					],
+					"query": [
+						{
+							"key": "stage",
+							"value": "negotiation"
+						},
+						{
+							"key": "from",
+							"value": "2025-09-01"
+						},
+						{
+							"key": "to",
+							"value": "2025-10-30"
+						}
+					]
+				},
+				"description": "Generated from cURL: curl -X GET \"http://localhost:3000/api/analytics/stage-changes?stage=negotiation&from=2025-09-01&to=2025-09-30\" \\\n-H \"X-API-Key: TU_API_KEY\""
+			},
+			"response": []
+		},
+		{
+			"name": "Crear un usuario SAAS_ADMIN",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"saas_admin\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/users/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"users",
+						""
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/users/ \\\n-H \"Content-Type: application/json\" \\\n-d '{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"saas_admin\"\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "Registrar un nuevo usuario",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"email\": \"test@example.com\",\r\n  \"password\": \"password123\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/users/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"users",
+						""
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/auth/register \\\r\n-H \"Content-Type: application/json\" \\\r\n-d '{\r\n  \"email\": \"test@example.com\",\r\n  \"password\": \"password123\"\r\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "Crear una empresa",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"Empresa Ejemplo\",\n  \"address\": \"Calle Falsa 123\",\n  \"website\": \"https://empresa-ejemplo.com\",\n  \"logo\": \"https://empresa-ejemplo.com/logo.png\",\n  \"ownerId\": 1\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/enterprises/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"enterprises",
+						""
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/enterprises/ \\\n-H \"Content-Type: application/json\" \\\n-d '{\n  \"name\": \"Test Company\",\n  \"address\": \"123 Test St\",\n  \"website\": \"https://testcompany.com\",\n  \"logo\": \"logo.png\"\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "Crear un usuario asociado a empresa",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"userMember@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"member\",\n  \"enterpriseId\": 1\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:3000/users/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"users",
+						""
+					]
+				},
+				"description": "Generated from cURL: curl -X POST http://localhost:3000/users/ \\\n-H \"Content-Type: application/json\" \\\n-d '{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\",\n  \"enterpriseId\": 1\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "Healt",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:3000/health",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "3000",
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "token",
+			"value": "",
+			"type": "default"
+		}
+	]
+}

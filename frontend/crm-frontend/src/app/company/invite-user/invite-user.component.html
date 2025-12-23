@@ -1,0 +1,99 @@
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="card-title mb-0">
+            <i class="bi bi-envelope"></i> Invitar Usuarios
+          </h4>
+          <p class="mb-0 mt-2">Ingrese los correos electrónicos de los usuarios que desea invitar</p>
+        </div>
+        <div class="card-body">
+          <!-- Alert Messages -->
+          <div class="alert alert-success alert-dismissible fade show" *ngIf="successMessage" role="alert">
+            <i class="bi bi-check-circle"></i> {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+          </div>
+          <div class="alert alert-danger alert-dismissible fade show" *ngIf="errorMessage" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+          </div>
+
+          <form [formGroup]="inviteForm" (ngSubmit)="onSubmit()">
+            <!-- Emails -->
+            <div class="mb-3">
+              <label for="emails" class="form-label">Correos Electrónicos *</label>
+              <div formArrayName="emails">
+                <div *ngFor="let email of emails.controls; let i = index" class="input-group mb-2" [formGroupName]="i">
+                  <input 
+                    type="email" 
+                    class="form-control" 
+                    formControlName="email" 
+                    placeholder="Ej: usuario@empresa.com">
+                  <button 
+                    type="button" 
+                    class="btn btn-danger" 
+                    (click)="removeEmail(i)" 
+                    *ngIf="emails.length > 1">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary" (click)="addEmail()">
+                <i class="bi bi-plus-circle"></i> Agregar Correo
+              </button>
+            </div>
+
+            <!-- Enterprise Selection (only for SaaS Admin) -->
+            <div class="mb-3" *ngIf="isSaasAdmin">
+              <label for="enterpriseId" class="form-label">Empresa *</label>
+              <select class="form-select" id="enterpriseId" formControlName="enterpriseId">
+                <option value="">Seleccione una empresa</option>
+                <option *ngFor="let enterprise of enterprises" [value]="enterprise.id">
+                  {{ enterprise.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Enterprise Info (for regular admin) -->
+            <div class="mb-3" *ngIf="!isSaasAdmin && currentUser?.enterpriseId">
+              <label class="form-label">Empresa</label>
+              <div class="form-control-plaintext">
+                Invitando usuarios a su empresa
+              </div>
+            </div>
+
+            <!-- Role -->
+            <div class="mb-3">
+              <label for="role" class="form-label">Rol *</label>
+              <select class="form-select" id="role" formControlName="role">
+                <option *ngFor="let role of availableRoles" [value]="role.value">
+                  {{ role.label }} - {{ role.description }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Message -->
+            <div class="mb-3">
+              <label for="message" class="form-label">Mensaje Opcional</label>
+              <textarea 
+                class="form-control" 
+                id="message" 
+                formControlName="message" 
+                rows="3" 
+                placeholder="Ej: Bienvenido al equipo, por favor acepta la invitación para comenzar">
+              </textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+                <i class="bi bi-send"></i> Enviar Invitaciones
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

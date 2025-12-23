@@ -1,0 +1,76 @@
+services:
+
+  frontend:
+    container_name: crm-frontend-dev
+    build:
+      context: ./frontend/crm-frontend
+      dockerfile: Dockerfile.dev
+    image: crm-frontend:${APP_VERSION}-dev
+    env_file:
+      - ./backend/.env.development
+    volumes:
+      - ./frontend/crm-frontend/src:/usr/src/app/src
+      - /usr/src/app/node_modules
+    ports:
+      - ${EXTERNAL_FRONTEND_PORT}:4200
+    depends_on:
+      - backend
+
+  backend:
+    container_name: crm-backend-dev
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    image: crm-backend:${APP_VERSION}-dev
+    env_file:
+      - ./backend/.env.development
+    volumes:  
+      - ./backend/src:/usr/src/app/src
+      - ./assembler/backend/init-dev.sh:/usr/src/app/init-dev.sh
+      - backend_seed_marker:/tmp
+      - /usr/src/app/node_modules
+    ports:
+      - ${EXTERNAL_PORT}:${INTERNAL_PORT}
+    command: sh /usr/src/app/init-dev.sh
+    depends_on:
+      db:
+        condition: service_healthy
+      localstack:
+        condition: service_started
+
+  db:
+    container_name: crm-db-dev
+    image: postgres:15-alpine
+    env_file:
+      - ./backend/.env.development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - ${EXTERNAL_DB_PORT}:${INTERNAL_DB_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  localstack:
+    container_name: crm-localstack-dev
+    image: localstack/localstack:4.0
+    ports:
+      - ${EXTERNAL_LOCALSTACK_PORT}:4566
+    environment:
+      - SERVICES=s3
+      - DEBUG=1
+      - DATA_DIR=/var/lib/localstack
+    volumes:
+      - ./localstack-data:/var/lib/localstack
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    
+
+volumes:
+  postgres_data:
+  backend_seed_marker:

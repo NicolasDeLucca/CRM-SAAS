@@ -1,0 +1,372 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>{{ isSaasAdmin ? 'SaaS Admin Dashboard' : 'CRM Dashboard' }}</h1>
+    <p class="user-info" *ngIf="currentUser">Welcome, <strong>{{ currentUser.email }}</strong></p>
+  </div>
+
+  <!-- Loading indicator -->
+  <div *ngIf="isLoading" class="text-center">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error message -->
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Permission error message -->
+  <div *ngIf="permissionError" class="alert alert-warning alert-dismissible fade show" role="alert">
+    <i class="fas fa-exclamation-triangle me-2"></i>
+    <strong>Access Denied:</strong> {{ permissionMessage }}
+    <button type="button" class="btn-close" aria-label="Close" (click)="permissionError = ''; permissionMessage = ''"></button>
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage">
+    <!-- SaaS Admin Dashboard -->
+    <div *ngIf="isSaasAdmin && dashboardData" class="saas-admin-dashboard">
+      <!-- Statistics Panel for SaaS Admin -->
+      <div class="stats-grid mb-4">
+        <div class="stat-card">
+          <h3>Total Companies</h3>
+          <div class="stat-number">{{ dashboardData.totalEnterprises }}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Accounts</h3>
+          <div class="stat-number">{{ dashboardData.totalAccounts }}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Total Users</h3>
+          <div class="stat-number">{{ dashboardData.totalUsers }}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Active Companies</h3>
+          <div class="stat-number">{{ dashboardData.enterprises.length }}</div>
+        </div>
+      </div>
+
+      <!-- Charts for SaaS Admin -->
+      <div class="row mb-4">
+        <!-- Users by Role Chart -->
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h3>Users by Role</h3>
+            </div>
+            <div class="card-body">
+              <div class="simple-chart">
+                <div *ngFor="let roleData of dashboardData.usersByRole" class="chart-bar">
+                  <div class="bar-label">{{ roleData.role }}</div>
+                  <div class="bar" [style.height.px]="roleData.count * 20 + 30">
+                    {{ roleData.count }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accounts by Industry Chart -->
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h3>Accounts by Industry</h3>
+            </div>
+            <div class="card-body">
+              <div class="simple-chart">
+                <div *ngFor="let industryData of dashboardData.accountsByIndustry" class="chart-bar">
+                  <div class="bar-label">{{ industryData.industry }}</div>
+                  <div class="bar" [style.height.px]="industryData.count * 20 + 30">
+                    {{ industryData.count }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Companies Table -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3>Companies</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-striped">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Website</th>
+                      <th>Address</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let enterprise of dashboardData.enterprises">
+                      <td><strong>{{ enterprise.name }}</strong></td>
+                      <td>{{ enterprise.website }}</td>
+                      <td>{{ enterprise.address }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Users and Accounts -->
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Users</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Email</th>
+                      <th>Roles</th>
+                      <th>Enterprise</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let user of dashboardData.recentUsers">
+                      <td>{{ user.email }}</td>
+                      <td>
+                        <span *ngFor="let role of user.roles" class="badge bg-secondary me-1">
+                          {{ role.name }}
+                        </span>
+                      </td>
+                      <td>{{ user.enterpriseId || 'N/A' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Accounts</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Industry</th>
+                      <th>Employees</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let account of dashboardData.recentAccounts">
+                      <td>{{ account.name }}</td>
+                      <td>{{ account.industry || 'N/A' }}</td>
+                      <td>{{ account.employees || 'N/A' }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regular User Dashboard (existing functionality) -->
+    <div *ngIf="!isSaasAdmin">
+      <!-- RF7: Statistics Panel -->
+      <div class="stats-grid mb-4">
+        <div class="stat-card">
+          <h3>Total Opportunities</h3>
+          <div class="stat-number">{{ leads.length }}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Open Opportunities</h3>
+          <div class="stat-number">{{ totalElements }}</div>
+        </div>
+        <div class="stat-card">
+          <h3>In Negotiation</h3>
+          <div class="stat-number">{{ leadsByStage['negotiation'] || 0 }}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Closed Won</h3>
+          <div class="stat-number">{{ leadsByStage['sale'] || 0 }}</div>
+        </div>
+      </div>
+
+      <!-- RF7: Chart - Opportunities by Stage -->
+      <div class="chart-section mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h2>Opportunities by Stage</h2>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <div class="simple-chart">
+                <div *ngFor="let option of stageFilterOptions" class="chart-bar">
+                  <div class="bar-label">{{ option.label }}</div>
+                  <div class="bar" [style.height.px]="(leadsByStage[option.value] || 0) * 20 + 30">
+                    {{ leadsByStage[option.value] || 0 }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RF7: Filtering Controls -->
+      <div class="filters-section mb-4">
+        <div class="card">
+          <div class="card-header">
+            <h3>Filters</h3>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <!-- Account Filter -->
+              <div class="col-md-4">
+                <label for="accountFilter" class="form-label">Filter by Account</label>
+                <select 
+                  id="accountFilter" 
+                  class="form-select" 
+                  [(ngModel)]="selectedAccountFilter"
+                  (ngModelChange)="onAccountFilterChange($event)">
+                  <option [ngValue]="null">All Accounts</option>
+                  <option *ngFor="let account of accounts" [ngValue]="account.id">
+                    {{ account.name }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Stage Filter -->
+              <div class="col-md-6">
+                <label class="form-label">Filter by Stage</label>
+                <div class="form-check-group">
+                  <div *ngFor="let option of stageFilterOptions" class="form-check form-check-inline">
+                    <input 
+                      class="form-check-input" 
+                      type="checkbox" 
+                      [id]="'stage-' + option.value"
+                      [checked]="selectedStageFilter.includes(option.value)"
+                      (change)="onStageFilterChange(option.value, $any($event.target).checked)">
+                    <label class="form-check-label" [for]="'stage-' + option.value">
+                      {{ option.label }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="button" class="btn btn-outline-secondary d-block" (click)="clearFilters()">
+                  Clear Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RF7: Open Opportunities List with Pagination -->
+      <div class="opportunities-section">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2>Open Opportunities</h2>
+            <small class="text-muted">Showing {{ opportunities.length }} of {{ totalElements }} opportunities</small>
+          </div>
+          <div class="card-body">
+            <div *ngIf="opportunities.length === 0" class="text-center py-4">
+              <p class="text-muted">No open opportunities found.</p>
+            </div>
+
+            <div *ngIf="opportunities.length > 0" class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Description</th>
+                    <th>Account</th>
+                    <th>Stage</th>
+                    <th>Estimated Value</th>
+                    <th>Expected Close Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let lead of opportunities">
+                    <td>
+                      <strong>{{ lead.description }}</strong>
+                    </td>
+                    <td>{{ getAccountName(lead.accountId) }}</td>
+                    <td>
+                      <span [class]="getStageClass(lead.stage)">
+                        {{ getStageLabel(lead.stage) }}
+                      </span>
+                    </td>
+                    <td>{{ formatCurrency(lead.estimatedValue) }}</td>
+                    <td>{{ formatDate(lead.expectedCloseDate) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- RF7: Pagination -->
+            <div *ngIf="totalPages > 1" class="d-flex justify-content-between align-items-center mt-3">
+              <div class="d-flex align-items-center">
+                <app-pagination-size-selector 
+                  [sizes]="[5, 10, 20, 50]" 
+                  [currentSize]="pageSize" 
+                  (sizeChange)="onPageSizeChange($event)">
+                </app-pagination-size-selector>
+                <span class="ms-3 text-muted">
+                  Mostrando {{ opportunities.length }} de {{ totalElements }} oportunidades
+                </span>
+              </div>
+              <nav aria-label="Opportunities pagination">
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="currentPage === 1">
+                    <button class="page-link" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 1">
+                      Anterior
+                    </button>
+                  </li>
+                  <li *ngFor="let page of getPageNumbers" 
+                      class="page-item" 
+                      [class.active]="page === currentPage">
+                    <button class="page-link" (click)="onPageChange(page)">
+                      {{ page }}
+                    </button>
+                  </li>
+                  <li class="page-item" [class.disabled]="currentPage === totalPages">
+                    <button class="page-link" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages">
+                      Siguiente
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+            </div>
+
+            <!-- Pagination selector for when there's only one page or no pagination needed -->
+            <div *ngIf="totalPages <= 1" class="d-flex justify-content-start mt-3">
+              <app-pagination-size-selector 
+                [sizes]="[5, 10, 20, 50]" 
+                [currentSize]="pageSize" 
+                (sizeChange)="onPageSizeChange($event)">
+              </app-pagination-size-selector>
+              <span class="ms-3 text-muted">
+                Mostrando {{ opportunities.length }} de {{ totalElements }} oportunidades
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="company-home-container">
+  <h1>Bienvenido a la sección Empresa</h1>
+  <p>Desde aquí puedes gestionar la información relacionada con tu empresa.</p>
+
+  <div class="company-actions">
+    <a routerLink="/company/register-company" class="btn btn-primary" (click)="onRegisterCompanyClick()">Registrar Empresa</a>
+    <a routerLink="/company/invite-user" 
+       class="btn btn-secondary" 
+       (click)="onInviteUserClick()"
+       *ngIf="authService.canAccessInviteUsers()">
+      Invitar Usuario
+    </a>
+    <div *ngIf="!authService.canAccessInviteUsers()" class="alert alert-info mt-3">
+      <i class="bi bi-info-circle"></i>
+      Solo los administradores pueden invitar usuarios.
+    </div>
+  </div>
+</div>

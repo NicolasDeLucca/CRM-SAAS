@@ -1,0 +1,26 @@
+FROM node:22.16.0-alpine
+
+# required by prisma
+RUN apk add --no-cache openssl
+
+WORKDIR /usr/src/app
+
+ARG NODE_ENV_ARG=development
+ENV NODE_ENV=${NODE_ENV_ARG}
+
+COPY package*.json ./
+COPY tsconfig.json ./
+COPY nodemon.json ./
+COPY ./src/core/orm/prisma ./src/core/orm/prisma
+
+RUN npm i
+RUN npx prisma generate
+
+ENV NEW_RELIC_NO_CONFIG_FILE=true
+ENV NEW_RELIC_LOG=stdout
+ENV NEW_RELIC_DISTRIBUTED_TRACING_ENABLED=true
+
+COPY ./src ./src
+
+CMD sh -c "npm run dev"
+    

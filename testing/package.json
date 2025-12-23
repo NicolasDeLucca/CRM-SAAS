@@ -1,0 +1,15 @@
+{
+  "name": "crmapp-backend",
+  "version": "1.0.0",
+  "description": "Testing de la aplicación CRM",
+  "type": "module",
+  "scripts": {
+    "k6:run": "k6 run --out json=./results/load-test-results.json ./k6-load-test.js"
+  },
+  "devDependencies": {
+    "k6": "0.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

@@ -1,0 +1,117 @@
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="card-title mb-0">
+            <i class="bi bi-building"></i> Registro de Empresa
+          </h4>
+          <p class="mb-0 mt-2">Complete los datos de su empresa para comenzar a usar el CRM</p>
+        </div>
+        <div class="card-body">
+          <!-- Alert Messages -->
+          <div class="alert alert-success alert-dismissible fade show" *ngIf="successMessage" role="alert">
+            <i class="bi bi-check-circle"></i> {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+          </div>
+          <div class="alert alert-danger alert-dismissible fade show" *ngIf="errorMessage" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> 
+            <strong>Error:</strong> {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+          </div>
+
+          <form [formGroup]="companyForm" (ngSubmit)="onSubmit()">
+            <!-- Company Information -->
+            <div class="row">
+              <div class="col-12 mb-4">
+                <h5 class="text-primary border-bottom pb-2">
+                  <i class="bi bi-info-circle"></i> Información de la Empresa
+                </h5>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="name" class="form-label">Nombre de la Empresa *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="name" 
+                  formControlName="name"
+                  [class.is-invalid]="(name?.invalid && name?.touched) || (errorMessage && errorMessage.includes('nombre'))"
+                  placeholder="Ej: Mi Empresa SRL">
+                <div class="invalid-feedback" *ngIf="name?.invalid && name?.touched">
+                  <div *ngIf="name?.errors?.['required']">El nombre de la empresa es requerido</div>
+                  <div *ngIf="name?.errors?.['minlength']">El nombre debe tener al menos 2 caracteres</div>
+                </div>
+                <div class="invalid-feedback" *ngIf="errorMessage && errorMessage.includes('nombre') && !name?.invalid">
+                  <i class="bi bi-exclamation-circle"></i> {{ errorMessage }}
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="logo" class="form-label">Logo de la Empresa</label>
+                <input 
+                  type="file" 
+                  class="form-control" 
+                  id="logo" 
+                  (change)="onFileChange($event)"
+                  accept="image/*">
+                <small class="form-text text-muted">Formatos permitidos: JPG, PNG, WEBP, GIF. Máximo 5MB.</small>
+              </div>
+
+              <div class="col-12 mb-3">
+                <label for="address" class="form-label">Dirección *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="address" 
+                  formControlName="address"
+                  [class.is-invalid]="address?.invalid && address?.touched"
+                  placeholder="Ej: Calle 123, Ciudad, País">
+                <div class="invalid-feedback" *ngIf="address?.invalid && address?.touched">
+                  <div *ngIf="address?.errors?.['required']">La dirección es requerida</div>
+                </div>
+              </div>
+
+              <div class="col-12 mb-3">
+                <label for="website" class="form-label">Sitio Web *</label>
+                <input 
+                  type="url" 
+                  class="form-control" 
+                  id="website" 
+                  formControlName="website"
+                  [class.is-invalid]="website?.invalid && website?.touched"
+                  placeholder="https://miempresa.com">
+                <div class="invalid-feedback" *ngIf="website?.invalid && website?.touched">
+                  <div *ngIf="website?.errors?.['required']">El sitio web es requerido</div>
+                  <div *ngIf="website?.errors?.['pattern']">Por favor ingresa una URL válida</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="row">
+              <div class="col-12 mt-4">
+                <div class="d-grid gap-2">
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary btn-lg" 
+                    [disabled]="companyForm.invalid || isLoading">
+                    <span class="spinner-border spinner-border-sm me-2" *ngIf="isLoading" role="status"></span>
+                    <i class="bi bi-check-circle me-2" *ngIf="!isLoading"></i>
+                    {{ isLoading ? 'Registrando...' : 'Registrar Empresa' }}
+                  </button>
+                </div>
+                <div class="text-center mt-3">
+                  <small class="text-muted">
+                    <i class="bi bi-shield-check"></i>
+                    Todos sus datos están protegidos y serán tratados de forma confidencial
+                  </small>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

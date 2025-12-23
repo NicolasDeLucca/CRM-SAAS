@@ -1,0 +1,99 @@
+<div class="api-keys-container">
+  <h1>API Key Management</h1>
+  <p>Manage your API keys for external application access.</p>
+
+  <!-- Success/Error Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- New API Key Display (shown only once) -->
+  <div *ngIf="newApiKey" class="alert alert-warning">
+    <h4>⚠️ Important: Copy your API key now!</h4>
+    <p>This key will only be shown once. Make sure to copy and store it securely.</p>
+    <div class="api-key-display">
+      <code>{{ newApiKey }}</code>
+      <button type="button" class="btn btn-sm btn-secondary ms-2" (click)="copyToClipboard(newApiKey)">
+        Copy to Clipboard
+      </button>
+    </div>
+  </div>
+
+  <!-- Create API Key Form -->
+  <form [formGroup]="createKeyForm" (ngSubmit)="createApiKey()" class="api-keys-form mb-4">
+    <div class="form-group mb-3">
+      <label for="keyName" class="form-label">API Key Name:</label>
+      <input 
+        type="text" 
+        id="keyName" 
+        formControlName="name" 
+        class="form-control"
+        [class.is-invalid]="name?.invalid && name?.touched"
+        placeholder="Enter a descriptive name for your API key">
+      <div *ngIf="name?.invalid && name?.touched" class="invalid-feedback">
+        <div *ngIf="name?.errors?.['required']">Name is required</div>
+        <div *ngIf="name?.errors?.['minlength']">Name must be at least 3 characters</div>
+      </div>
+    </div>
+    <button 
+      type="submit" 
+      class="btn btn-primary"
+      [disabled]="createKeyForm.invalid || isLoading">
+      <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+      Create API Key
+    </button>
+  </form>
+
+  <!-- Loading indicator -->
+  <div *ngIf="isLoading && !newApiKey" class="text-center">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Existing API Keys List -->
+  <div *ngIf="apiKeys.length > 0 && !isLoading" class="api-keys-list">
+    <h2>Existing API Keys</h2>
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Created</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let key of apiKeys">
+            <td>{{ key.name }}</td>
+            <td>{{ key.createdAt | date:'short' }}</td>
+            <td>
+              <span class="badge" [class]="key.isActive ? 'bg-success' : 'bg-danger'">
+                {{ key.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <button 
+                type="button"
+                class="btn btn-danger btn-sm" 
+                (click)="deleteApiKey(key.id, key.name)"
+                [disabled]="isLoading">
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- No API Keys Message -->
+  <div *ngIf="apiKeys.length === 0 && !isLoading" class="alert alert-info">
+    <h4>No API Keys Found</h4>
+    <p>You haven't created any API keys yet. Create one above to get started.</p>
+  </div>
+</div>
